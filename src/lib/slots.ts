@@ -66,7 +66,11 @@ export function nextClinicDayISO(fromISO: string): string {
 
 /** True when the given date + slot is in the past in the clinic timezone. */
 export function isPast(dateISO: string, label: string, now: Date = new Date()): boolean {
-  const start = new TZDate(`${dateISO}T${label}:00`, CLINIC_TZ);
+  const { year, month, day } = parseDateParts(dateISO);
+  const [hours, minutes] = label.split(":").map(Number);
+  // Build the wall-clock time in the clinic timezone from its components so the
+  // result does not depend on the machine's local timezone.
+  const start = new TZDate(year, month - 1, day, hours, minutes, 0, 0, CLINIC_TZ);
   return start.getTime() <= now.getTime();
 }
 
