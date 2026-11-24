@@ -7,7 +7,7 @@ import { DatePicker } from "@/components/DatePicker";
 import { RoleNav } from "@/components/RoleNav";
 import { auth } from "@/lib/auth";
 import { dateISOToDb, dbDateToISO } from "@/lib/dates";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { ISO_DATE, isPast, nextClinicDayISO, todayISO } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +24,7 @@ export default async function ReceptionPage({
   const dateISO =
     params.date && ISO_DATE.test(params.date) ? params.date : nextClinicDayISO(todayISO());
 
+  const prisma = getPrisma();
   const rows = await prisma.appointment.findMany({
     where: { apptDate: dateISOToDb(dateISO) },
     include: {

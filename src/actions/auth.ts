@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { AuthError } from "next-auth";
 
 import { signIn, signOut } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { loginSchema, registerSchema, toFieldErrors, type FieldErrors } from "@/lib/validation";
 
 export type AuthState = { error?: string; fieldErrors?: FieldErrors } | undefined;
@@ -53,6 +53,7 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
 
   const { fullName, mobile, email, password } = parsed.data;
   const passwordHash = await bcrypt.hash(password, 10);
+  const prisma = getPrisma();
 
   const existing = await prisma.user.findUnique({ where: { mobile } });
 

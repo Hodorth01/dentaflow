@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 
-import type { Role } from "@/generated/prisma/enums";
+import type { Role } from "@prisma/client";
 import { authConfig } from "@/lib/auth.config";
 import { ROLE_HOME } from "@/lib/routes";
 

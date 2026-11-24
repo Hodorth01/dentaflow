@@ -1,20 +1,18 @@
-import { PrismaPostgresAdapter } from "@prisma/adapter-ppg";
-import { PrismaClient } from "../generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@prisma/client";
+import { cache } from "react";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-
-function createPrismaClient(): PrismaClient {
+export function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set");
   }
-  // Prisma Postgres serverless driver: queries travel over HTTP/WebSocket, so
-  // the client runs on Cloudflare Workers without a TCP connection.
-  return new PrismaClient({ adapter: new PrismaPostgresAdapter({ connectionString }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString, max: 1 }),
+  });
 }
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// One Prisma Client per request. Cloudflare Workers reuse JS isolates across
+// requests, so a long-lived client would keep stale TCP connections around and
+// fail intermittently. `cache` scopes the client to the current request.
+export const getPrisma = cache(createPrismaClient);

@@ -1,8 +1,8 @@
 import "dotenv/config";
-import { PrismaPostgresAdapter } from "@prisma/adapter-ppg";
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 
-import { PrismaClient, Role } from "../src/generated/prisma/client";
+import { PrismaClient, Role } from "@prisma/client";
 import { DEMO_PASSWORD, SERVICES } from "../src/lib/constants";
 
 const connectionString = process.env.DATABASE_URL;
@@ -10,7 +10,7 @@ if (!connectionString) {
   throw new Error("DATABASE_URL is not set");
 }
 
-const prisma = new PrismaClient({ adapter: new PrismaPostgresAdapter({ connectionString }) });
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
 async function main() {
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);

@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 
-import { prisma } from "./prisma";
+import { getPrisma } from "./prisma";
 import { authConfig } from "./auth.config";
 import { loginSchema } from "./validation";
 
@@ -19,6 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
 
         const identifier = parsed.data.identifier;
+        const prisma = getPrisma();
         const user = await prisma.user.findFirst({
           where: {
             OR: [{ mobile: identifier }, { email: identifier.toLowerCase() }],

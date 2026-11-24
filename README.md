@@ -15,7 +15,7 @@ web stack instead of the PHP/MySQL stack listed in the original SRS.
 | Framework | Next.js 15 (App Router) + TypeScript |
 | UI | Tailwind CSS (mobile-first) |
 | Database | PostgreSQL (Prisma Postgres) |
-| ORM | Prisma 7 with the `@prisma/adapter-ppg` serverless driver |
+| ORM | Prisma 6.19 with the `@prisma/adapter-pg` driver adapter |
 | Auth | Auth.js v5 (credentials, JWT sessions, bcryptjs hashing) |
 | Hosting | Cloudflare Workers via `@opennextjs/cloudflare` |
 | CI/CD | GitHub Actions |
@@ -66,10 +66,9 @@ web stack instead of the PHP/MySQL stack listed in the original SRS.
 ### 1. Prerequisites
 
 - Node.js 22+ (24 tested)
-- A [Prisma Postgres](https://console.prisma.io) database. The app uses
-  Prisma Postgres's serverless driver (HTTP/WebSocket), so a Prisma Postgres
-  database is required. Use the direct `postgres://…` URL: it is used as the
-  credential by the driver and by the Prisma CLI for migrations.
+- A [Prisma Postgres](https://console.prisma.io) database (any PostgreSQL 14+
+  works too). The app connects with the `pg` driver via `@prisma/adapter-pg`;
+  use the direct `postgres://…` connection string.
 
 ### 2. Install and configure
 
@@ -192,14 +191,19 @@ npx wrangler secret put AUTH_SECRET
 npm run cf:deploy
 ```
 
-The Worker uses the `nodejs_compat` flag for the Next.js runtime. Prisma
-queries go through the Prisma Postgres serverless driver (HTTP/WebSocket) and
-Prisma Postgres handles connection pooling server-side.
+The Worker uses the `nodejs_compat` flag so `pg` can reach Prisma Postgres over
+TCP. `@opennextjs/cloudflare` patches the generated Prisma client for Workers at
+build time; Prisma Postgres handles connection pooling server-side.
 
 > **Bundle size:** production builds use webpack (`next build`) and are deployed
 > with `wrangler deploy --minify`, which keeps the Worker script at roughly
-> 2.9 MiB gzipped — under Cloudflare's 3 MiB free-tier limit. If the app grows
+> 2.1 MiB gzipped — under Cloudflare's 3 MiB free-tier limit. If the app grows
 > past that, the Workers Paid plan allows up to 10 MiB.
+>
+> **Prisma version:** Prisma is pinned to `6.19.0` (client, CLI and
+> `@prisma/adapter-pg` kept in lockstep). Prisma 7's query compiler compiles
+> WebAssembly at runtime, which Cloudflare Workers forbids; 6.19 is patched by
+> OpenNext at build time and works on Workers.
 
 ## Project structure
 
@@ -209,7 +213,6 @@ src/
   actions/        server actions (auth, booking, patients)
   components/     Tailwind UI components and forms
   lib/            auth, Prisma client, slot engine, validation, helpers
-  generated/      Prisma client (generated at install time)
 prisma/
   schema.prisma   data model (User, Dentist, Service, Appointment)
   migrations/     SQL migrations incl. business-rule constraints

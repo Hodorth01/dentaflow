@@ -6,7 +6,7 @@ import { CancelButton } from "@/components/CancelButton";
 import { RoleNav } from "@/components/RoleNav";
 import { auth } from "@/lib/auth";
 import { dbDateToISO } from "@/lib/dates";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { formatDateLong, isPast } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export default async function MyAppointmentsPage({
   if (!session?.user) redirect("/login");
 
   const params = await searchParams;
+  const prisma = getPrisma();
 
   const rows = await prisma.appointment.findMany({
     where: { patientId: session.user.userId, status: "BOOKED" },

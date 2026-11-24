@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { RoleNav } from "@/components/RoleNav";
 import { WalkInForm } from "@/components/WalkInForm";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { nextClinicDayISO, todayISO } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +12,7 @@ export default async function NewBookingPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
+  const prisma = getPrisma();
   const [dentists, services] = await Promise.all([
     prisma.dentist.findMany({
       include: { user: { select: { fullName: true } } },

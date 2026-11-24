@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { dateISOToDb, dbDateToISO } from "@/lib/dates";
 import { isUniqueViolation } from "@/lib/errors";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { freeSlots, isClinicDay, isPast, isValidSlot } from "@/lib/slots";
 import { bookSchema, walkInSchema } from "@/lib/validation";
 
@@ -30,6 +30,7 @@ async function createAppointment(
   startTime: string,
 ): Promise<string | null> {
   const apptDate = dateISOToDb(dateISO);
+  const prisma = getPrisma();
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -70,6 +71,7 @@ export async function getFreeSlotsAction(input: {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return { slots: [], error: "Choose a date." };
   if (!isClinicDay(dateISO)) return { slots: [], error: "The clinic is closed on Fridays and Saturdays." };
 
+  const prisma = getPrisma();
   const booked = await prisma.appointment.findMany({
     where: { dentistId, apptDate: dateISOToDb(dateISO), status: "BOOKED" },
     select: { startTime: true },
@@ -130,6 +132,7 @@ export async function createWalkInAction(input: {
   if (invalid) return { ok: false, error: invalid };
 
   const { mobile, fullName } = patientData.data;
+  const prisma = getPrisma();
   let patient = await prisma.user.findUnique({ where: { mobile } });
 
   if (patient && patient.role !== "PATIENT") {
@@ -162,6 +165,7 @@ export async function cancelAppointmentAction(appointmentId: number): Promise<Ac
   const id = Number(appointmentId);
   if (!Number.isInteger(id) || id <= 0) return { ok: false, error: "Invalid appointment." };
 
+  const prisma = getPrisma();
   const appointment = await prisma.appointment.findUnique({ where: { appointmentId: id } });
   if (!appointment) return { ok: false, error: "Appointment not found." };
 
@@ -193,6 +197,7 @@ export async function findPatientAction(mobile: string): Promise<{ found: boolea
   const parsed = walkInSchema.shape.mobile.safeParse(mobile);
   if (!parsed.success) return { found: false, error: "Enter a mobile number like 05XXXXXXXX." };
 
+  const prisma = getPrisma();
   const user = await prisma.user.findUnique({ where: { mobile: parsed.data } });
   if (!user || user.role !== "PATIENT") return { found: false };
   return { found: true, fullName: user.fullName };

@@ -1,6 +1,6 @@
 import type { NextAuthConfig } from "next-auth";
 
-import type { Role } from "@/generated/prisma/enums";
+import type { Role } from "@prisma/client";
 
 /**
  * Edge-safe Auth.js configuration shared by the middleware. It must not

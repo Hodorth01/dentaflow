@@ -13,7 +13,8 @@ const runDbTests = process.env.RUN_DB_TESTS === "1";
 
 describe.skipIf(!runDbTests)("booking concurrency (NFR-04)", () => {
   it("lets only one of two concurrent bookings for the same slot succeed", async () => {
-    const { prisma } = await import("@/lib/prisma");
+    const { createPrismaClient } = await import("@/lib/prisma");
+    const prisma = createPrismaClient();
     const dateISO = "2026-12-07";
     const apptDate = dateISOToDb(dateISO);
 

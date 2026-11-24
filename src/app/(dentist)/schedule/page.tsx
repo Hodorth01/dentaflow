@@ -4,7 +4,7 @@ import { DatePicker } from "@/components/DatePicker";
 import { RoleNav } from "@/components/RoleNav";
 import { auth } from "@/lib/auth";
 import { dateISOToDb } from "@/lib/dates";
-import { prisma } from "@/lib/prisma";
+import { getPrisma } from "@/lib/prisma";
 import { ISO_DATE, nextClinicDayISO, todayISO } from "@/lib/slots";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,7 @@ export default async function SchedulePage({
   const session = await auth();
   if (!session?.user) redirect("/login");
 
+  const prisma = getPrisma();
   const dentist = await prisma.dentist.findUnique({
     where: { userId: session.user.userId },
     include: { user: { select: { fullName: true } } },

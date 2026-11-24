@@ -1,11 +1,14 @@
 // Dentaflow data model (see docs/Dentaflow_SRS.pdf, section 7)
+// The client is generated into node_modules by default so that OpenNext can
+// patch it for Cloudflare Workers.
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum Role {
