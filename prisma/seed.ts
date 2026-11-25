@@ -20,9 +20,9 @@ async function main() {
   }
 
   const dentists = [
-    { fullName: "Dr. Alice Hassan", mobile: "0500000001", email: "alice@dentaflow.test", specialty: "General Dentistry" },
-    { fullName: "Dr. Bashir Nasser", mobile: "0500000002", email: "bashir@dentaflow.test", specialty: "Orthodontics" },
-    { fullName: "Dr. Carla Reyes", mobile: "0500000003", email: "carla@dentaflow.test", specialty: "Endodontics" },
+    { fullName: "د. أحمد الحربي", mobile: "0500000001", email: "alice@dentaflow.test", specialty: "General Dentistry" },
+    { fullName: "د. خالد القحطاني", mobile: "0500000002", email: "bashir@dentaflow.test", specialty: "Orthodontics" },
+    { fullName: "د. فيصل العتيبي", mobile: "0500000003", email: "carla@dentaflow.test", specialty: "Endodontics" },
   ];
 
   for (const dentist of dentists) {
@@ -46,9 +46,9 @@ async function main() {
 
   await prisma.user.upsert({
     where: { mobile: "0500000100" },
-    update: { role: Role.RECEPTIONIST, passwordHash },
+    update: { role: Role.RECEPTIONIST, passwordHash, fullName: "عبدالله الشهري" },
     create: {
-      fullName: "Front Desk",
+      fullName: "عبدالله الشهري",
       mobile: "0500000100",
       email: "reception@dentaflow.test",
       role: Role.RECEPTIONIST,
@@ -57,8 +57,8 @@ async function main() {
   });
 
   const patients = [
-    { fullName: "Sara Patient", mobile: "0500000201", email: "sara@dentaflow.test" },
-    { fullName: "Omar Patient", mobile: "0500000202", email: "omar@dentaflow.test" },
+    { fullName: "سعد الغامدي", mobile: "0500000201", email: "sara@dentaflow.test" },
+    { fullName: "ماجد الدوسري", mobile: "0500000202", email: "omar@dentaflow.test" },
   ];
 
   for (const patient of patients) {
@@ -78,8 +78,8 @@ async function main() {
   // A walk-in patient: no email and no password until they register online (BR-06).
   await prisma.user.upsert({
     where: { mobile: "0500000299" },
-    update: { fullName: "Walk-in Patient", role: Role.PATIENT },
-    create: { fullName: "Walk-in Patient", mobile: "0500000299", role: Role.PATIENT },
+    update: { fullName: "عبدالرحمن الزهراني", role: Role.PATIENT },
+    create: { fullName: "عبدالرحمن الزهراني", mobile: "0500000299", role: Role.PATIENT },
   });
 
   console.log("Seed complete.");

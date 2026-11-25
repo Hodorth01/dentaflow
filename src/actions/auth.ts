@@ -87,6 +87,8 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   }
 
   try {
+    // Clear any existing session so registering always signs in the new account.
+    await signOut({ redirect: false });
     await signIn("credentials", { identifier: mobile, password, redirectTo: "/appointments" });
   } catch (error) {
     if (error instanceof AuthError) {

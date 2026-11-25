@@ -103,7 +103,7 @@ Password for all accounts: `dentaflow123`
 | --- | --- |
 | Patient | `0500000201` |
 | Receptionist | `0500000100` |
-| Dentist (Dr. Alice) | `0500000001` |
+| Dentist (د. أحمد) | `0500000001` |
 
 There is also a walk-in patient with mobile `0500000299` and no password, to
 demonstrate BR-06 (register with that mobile to link the existing appointments).
