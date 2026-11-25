@@ -19,6 +19,7 @@ export default async function SchedulePage({
 
   const prisma = getPrisma();
   const dentist = await prisma.dentist.findUnique({
+    relationLoadStrategy: "join",
     where: { userId: session.user.userId },
     include: { user: { select: { fullName: true } } },
   });
@@ -41,6 +42,7 @@ export default async function SchedulePage({
   }
 
   const rows = await prisma.appointment.findMany({
+    relationLoadStrategy: "join",
     where: { dentistId: dentist.dentistId, apptDate: dateISOToDb(dateISO), status: "BOOKED" },
     include: {
       patient: { select: { fullName: true, mobile: true } },

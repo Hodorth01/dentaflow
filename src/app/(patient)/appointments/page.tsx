@@ -23,6 +23,7 @@ export default async function MyAppointmentsPage({
   const prisma = getPrisma();
 
   const rows = await prisma.appointment.findMany({
+    relationLoadStrategy: "join",
     where: { patientId: session.user.userId, status: "BOOKED" },
     include: {
       dentist: { include: { user: { select: { fullName: true } } } },

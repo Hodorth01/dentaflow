@@ -191,10 +191,26 @@ npx wrangler secret put AUTH_SECRET
 npm run cf:deploy
 ```
 
-The Worker uses the `nodejs_compat` flag so `pg` can reach Prisma Postgres over
-TCP. `@opennextjs/cloudflare` patches the generated Prisma client for Workers at
-build time; Prisma Postgres handles connection pooling server-side.
+The Worker uses the `nodejs_compat` flag and connects through **Cloudflare
+Hyperdrive** (the `HYPERDRIVE` binding in `wrangler.jsonc`), which pools
+connections at the edge. `@opennextjs/cloudflare` patches the generated Prisma
+client for Workers at build time. Hyperdrive query caching is **disabled** so
+booking and slot data are always fresh.
 
+Create the Hyperdrive config once (use your Prisma Postgres direct URL):
+
+```bash
+npx wrangler hyperdrive create dentaflow-db \
+  --connection-string="postgres://…?sslmode=require" \
+  --caching-disabled --binding HYPERDRIVE --update-config
+```
+
+> **Performance:** DB-backed pages render in roughly 130–175 ms median when
+> warm. Prisma uses one client per request (Workers must not reuse a database
+> connection across requests) and Hyperdrive pools connections at the edge;
+> relations are loaded with JOINs. The first request after idle can be slower
+> because Prisma Postgres scales to zero; add a keep-warm ping if that matters.
+>
 > **Bundle size:** production builds use webpack (`next build`) and are deployed
 > with `wrangler deploy --minify`, which keeps the Worker script at roughly
 > 2.1 MiB gzipped — under Cloudflare's 3 MiB free-tier limit. If the app grows

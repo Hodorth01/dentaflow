@@ -15,6 +15,7 @@ export default async function NewBookingPage() {
   const prisma = getPrisma();
   const [dentists, services] = await Promise.all([
     prisma.dentist.findMany({
+      relationLoadStrategy: "join",
       include: { user: { select: { fullName: true } } },
       orderBy: { dentistId: "asc" },
     }),

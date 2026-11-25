@@ -26,6 +26,7 @@ export default async function ReceptionPage({
 
   const prisma = getPrisma();
   const rows = await prisma.appointment.findMany({
+    relationLoadStrategy: "join",
     where: { apptDate: dateISOToDb(dateISO) },
     include: {
       patient: { select: { fullName: true, mobile: true } },
